@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fleet-server-lb
+  namespace: elastic
+spec:
+  type: LoadBalancer
+  selector:
+    agent.k8s.elastic.co/name: fleet-server
+  ports:
+  - port: 8220
+    targetPort: 8220
+    protocol: TCP

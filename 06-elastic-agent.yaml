@@ -1,0 +1,82 @@
+apiVersion: agent.k8s.elastic.co/v1alpha1
+kind: Agent
+metadata:
+  name: elastic-agent
+  namespace: elastic
+spec:
+  version: 8.17.0
+  kibanaRef:
+    name: kibana
+  fleetServerRef:
+    name: fleet-server
+  mode: fleet
+  policyID: "2401d6e4-05a5-48e3-8b83-ebb1a97eefff"
+  daemonSet:
+    podTemplate:
+      spec:
+        serviceAccountName: elastic-agent
+        automountServiceAccountToken: true
+        # Must run as root to read host logs and /proc
+        securityContext:
+          runAsUser: 0
+        tolerations:
+        - operator: Exists
+        volumes:
+        - name: varlogpods
+          hostPath:
+            path: /var/log/pods
+        - name: varlogcontainers
+          hostPath:
+            path: /var/log/containers
+        - name: varlogjournal
+          hostPath:
+            path: /var/log/journal
+        - name: proc
+          hostPath:
+            path: /proc
+        - name: cgroup
+          hostPath:
+            path: /sys/fs/cgroup
+        # k3s uses its own containerd socket path
+        - name: containerd-sock
+          hostPath:
+            path: /run/k3s/containerd/containerd.sock
+            type: Socket
+        containers:
+        - name: agent
+          volumeMounts:
+          - name: varlogpods
+            mountPath: /var/log/pods
+            readOnly: true
+          - name: varlogcontainers
+            mountPath: /var/log/containers
+            readOnly: true
+          - name: varlogjournal
+            mountPath: /var/log/journal
+            readOnly: true
+          - name: proc
+            mountPath: /hostfs/proc
+            readOnly: true
+          - name: cgroup
+            mountPath: /hostfs/sys/fs/cgroup
+            readOnly: true
+          - name: containerd-sock
+            mountPath: /var/run/containerd/containerd.sock
+          env:
+          - name: NODE_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: spec.nodeName
+          - name: POD_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.name
+          - name: STATE_PATH
+            value: /usr/share/elastic-agent/state
+          resources:
+            requests:
+              memory: 400Mi
+              cpu: "200m"
+            limits:
+              memory: 800Mi
+              cpu: "500m"

@@ -1,0 +1,27 @@
+# ECK's Kibana service uses HTTPS with a self-signed cert.
+# ServersTransport lets Traefik connect to it without cert validation.
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: kibana-transport
+  namespace: elastic
+spec:
+  insecureSkipVerify: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: kibana
+  namespace: elastic
+spec:
+  entryPoints:
+  - web
+  - websecure
+  routes:
+  - match: Host(`kibana.local`)
+    kind: Rule
+    services:
+    - name: kibana-kb-http
+      port: 5601
+      serversTransport: kibana-transport
+  tls: {}
