@@ -2,6 +2,10 @@
 
 Elasticsearch + Kibana + Fleet Server + Elastic Agents deployed on k3s using the ECK operator. Collects logs and metrics from both the Kubernetes cluster and a bare-metal host.
 
+
+'''NOTE:'''
+Host where this was deployed had IP 192.168.0.113. The guide includes information how to setup static IP of your device on wlan or eth using NetworkManager.
+
 ## Architecture
 
 ```
